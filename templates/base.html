@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Ultron Protocol{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-bar">
+      <a class="brand" href="/leaderboard">
+        <div class="brand-hex">U</div>
+        <div class="brand-text">
+          <div class="brand-name">ULTRON <em>PROTOCOL</em></div>
+          <div class="brand-sub">RESISTANCE TRACKING SYSTEM</div>
+        </div>
+      </a>
+      <nav class="site-nav">
+        <a href="/leaderboard"
+           class="nav-link {% if request.url.path == '/leaderboard' %}active{% endif %}">
+          <span class="nav-ico">▦</span> Rankings
+        </a>
+        <a href="/admin"
+           class="nav-link {% if request.url.path == '/admin' %}active{% endif %}">
+          <span class="nav-ico">⚙</span> Command
+        </a>
+      </nav>
+    </div>
+    <div class="ticker-bar">
+      <div class="ticker-items">
+        <span class="t-item hi">● SYSTEM ACTIVE</span>
+        <span class="t-item">ULTRON NETWORK ONLINE</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">ALL SQUADS MONITORED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">REAL-TIME SCORING ENABLED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">THREAT LEVEL: MAXIMUM</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">RESISTANCE FORCES TRACKED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">NEURAL OVERRIDE ENGAGED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">GLOBAL DOMINANCE PROTOCOL</span>
+        <span class="t-item hi">◆</span>
+        <!-- duplicate for seamless loop -->
+        <span class="t-item hi">● SYSTEM ACTIVE</span>
+        <span class="t-item">ULTRON NETWORK ONLINE</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">ALL SQUADS MONITORED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">REAL-TIME SCORING ENABLED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">THREAT LEVEL: MAXIMUM</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">RESISTANCE FORCES TRACKED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">NEURAL OVERRIDE ENGAGED</span>
+        <span class="t-item hi">◆</span>
+        <span class="t-item">GLOBAL DOMINANCE PROTOCOL</span>
+        <span class="t-item hi">◆</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <div class="wrap pt-28">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <span>ULTRON PROTOCOL v4.0</span>
+    <span class="f-dot"></span>
+    <span>RESISTANCE TRACKING ACTIVE</span>
+    <span class="f-dot"></span>
+    <span id="clock">--:--:--</span>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+  <script>
+    (function(){
+      function tick(){
+        document.getElementById('clock').textContent =
+          new Date().toLocaleTimeString('en-US',{hour12:false});
+      }
+      tick(); setInterval(tick,1000);
+    })();
+  </script>
+</body>
+</html>

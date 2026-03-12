@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Rankings — Ultron Protocol{% endblock %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="stats-row a0">
+  <div class="stat-card">
+    <div class="s-label">Total Squads</div>
+    <div class="s-val">{{ total_teams }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Top Squad</div>
+    <div class="s-val amber sm">{{ teams[0].team_name if teams else '—' }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Leading Score</div>
+    <div class="s-val amber">{{ teams[0].total_points if teams else 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Last Update</div>
+    <div class="s-val sm" id="last-ts" style="font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:1px;">
+      {{ teams[0].last_updated[11:16] if teams and teams[0].last_updated else '—' }}
+    </div>
+  </div>
+</div>
+
+<!-- Podium — top 3 -->
+{% if teams|length >= 1 %}
+<div class="podium-section a1">
+
+  <!-- 2nd place -->
+  <div class="podium-card p2 {% if teams|length < 2 %}podium-empty{% endif %}">
+    {% if teams|length >= 2 %}
+    <div class="pod-medal">🥈</div>
+    <div class="pod-rank">#2</div>
+    <div class="pod-name">{{ teams[1].team_name }}</div>
+    <div class="pod-leader">CDR {{ teams[1].team_leader | upper }}</div>
+    <div class="pod-score">{{ teams[1].total_points }}</div>
+    {% else %}
+    <div class="pod-name" style="color:var(--t4);">—</div>
+    {% endif %}
+    <div class="pod-plinth p2-plinth"></div>
+  </div>
+
+  <!-- 1st place -->
+  <div class="podium-card p1">
+    <div class="pod-crown">👑</div>
+    <div class="pod-medal">🏆</div>
+    <div class="pod-rank rank-one">#1</div>
+    <div class="pod-name gold">{{ teams[0].team_name }}</div>
+    <div class="pod-leader">CDR {{ teams[0].team_leader | upper }}</div>
+    <div class="pod-score gold-score">{{ teams[0].total_points }}</div>
+    <div class="pod-plinth p1-plinth"></div>
+  </div>
+
+  <!-- 3rd place -->
+  <div class="podium-card p3 {% if teams|length < 3 %}podium-empty{% endif %}">
+    {% if teams|length >= 3 %}
+    <div class="pod-medal">🥉</div>
+    <div class="pod-rank">#3</div>
+    <div class="pod-name">{{ teams[2].team_name }}</div>
+    <div class="pod-leader">CDR {{ teams[2].team_leader | upper }}</div>
+    <div class="pod-score">{{ teams[2].total_points }}</div>
+    {% else %}
+    <div class="pod-name" style="color:var(--t4);">—</div>
+    {% endif %}
+    <div class="pod-plinth p3-plinth"></div>
+  </div>
+
+</div>
+{% endif %}
+
+<!-- Section header -->
+<div class="section-hd a2">
+  <div class="section-title">RESISTANCE RANKINGS</div>
+  <div class="live-pill">
+    <div class="live-dot"></div>
+    <span id="live-lbl">LIVE</span>
+  </div>
+</div>
+
+<!-- ── DESKTOP TABLE (hidden on mobile via CSS) ── -->
+<div class="lb-card a3">
+  <table class="lb-table">
+    <colgroup>
+      <col style="width:72px;">
+      <col>
+      <col style="width:120px;">
+      <col style="width:160px;">
+      <col style="width:96px;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="c">RANK</th>
+        <th>SQUAD</th>
+        <th>SCORE</th>
+        <th>LAST ACTION</th>
+        <th class="c">INTEL</th>
+      </tr>
+    </thead>
+    <tbody id="teams-body">
+      {% for team in teams %}
+      <tr class="{% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}"
+          onclick="window.location='/team/{{ team.id }}'">
+        <td>
+          <div class="rank-no {% if loop.index == 1 %}g{% elif loop.index <= 3 %}s{% endif %}">
+            {% if loop.index == 1 %}🏆
+            {% elif loop.index == 2 %}🥈
+            {% elif loop.index == 3 %}🥉
+            {% else %}{{ loop.index }}{% endif %}
+          </div>
+        </td>
+        <td>
+          <div class="team-name">{{ team.team_name }}</div>
+          <div class="team-lead">CDR {{ team.team_leader | upper }}</div>
+        </td>
+        <td>
+          <span class="score-chip {% if loop.index == 1 %}gold{% endif %}">
+            {{ team.total_points }}
+          </span>
+        </td>
+        <td class="ts">
+          {{ team.last_updated[:16].replace('T',' ') if team.last_updated else '—' }}
+        </td>
+        <td style="text-align:center;">
+          <a href="/team/{{ team.id }}" class="intel-btn" onclick="event.stopPropagation()">◈ VIEW</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">NO SQUADS REGISTERED — AWAITING RESISTANCE</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ── MOBILE CARDS (hidden on desktop via CSS) ── -->
+<div class="lb-cards a3" id="teams-cards">
+  {% for team in teams %}
+  <a class="lb-mobile-card {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}"
+     href="/team/{{ team.id }}">
+    <div class="lbm-rank {% if loop.index == 1 %}g{% elif loop.index <= 3 %}s{% endif %}">
+      {% if loop.index == 1 %}🏆
+      {% elif loop.index == 2 %}🥈
+      {% elif loop.index == 3 %}🥉
+      {% else %}{{ loop.index }}{% endif %}
+    </div>
+    <div class="lbm-info">
+      <div class="lbm-name">{{ team.team_name }}</div>
+      <div class="lbm-leader">CDR {{ team.team_leader | upper }}</div>
+    </div>
+    <div class="lbm-score">
+      <div class="lbm-pts {% if loop.index == 1 %}gold{% endif %}">{{ team.total_points }}</div>
+      <div class="lbm-view">◈ VIEW</div>
+    </div>
+  </a>
+  {% else %}
+  <div class="empty">NO SQUADS REGISTERED — AWAITING RESISTANCE</div>
+  {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = '{{ supabase_url }}';
+  const SUPABASE_ANON_KEY = '{{ supabase_anon_key }}';
+</script>
+<script src="/static/js/leaderboard.js"></script>
+{% endblock %}

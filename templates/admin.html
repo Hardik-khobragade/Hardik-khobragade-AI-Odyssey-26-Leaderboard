@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}Command Center — Ultron Protocol{% endblock %}
+
+{% block content %}
+
+{% if msg %}
+<div class="flash flash-ok a0">✓ &nbsp;{{ msg }}</div>
+{% endif %}
+{% if error %}
+<div class="flash flash-err a0">✗ &nbsp;{{ error }}</div>
+{% endif %}
+
+<!-- Page header -->
+<div class="page-hd a0">
+  <div class="page-title">COMMAND CENTER</div>
+  <div class="page-sub">ADMIN ACCESS ONLY — ALL ACTIONS ARE LOGGED</div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row a1">
+  <div class="stat-card">
+    <div class="s-label">Squads</div>
+    <div class="s-val">{{ stats.total_teams }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Points Awarded</div>
+    <div class="s-val amber">{{ stats.total_points_awarded }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Current Leader</div>
+    <div class="s-val amber sm">{{ stats.top_team }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="s-label">Event Status</div>
+    <div class="s-val red sm" style="font-size:.9rem;">ACTIVE</div>
+  </div>
+</div>
+
+<!-- Grid row 1 -->
+<div class="admin-grid a2">
+
+  <!-- 1: Register -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="p-num">1</div>
+      <div class="p-title">REGISTER SQUAD</div>
+    </div>
+    <div class="panel-body">
+      <form action="/admin/add-team" method="POST">
+        <div class="fg">
+          <label>Squad Name</label>
+          <input type="text" name="team_name" required placeholder="e.g., Iron Legion">
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label>Commander</label>
+            <input type="text" name="team_leader" required placeholder="e.g., Tony Stark">
+          </div>
+          <div class="fg">
+            <label>Members (optional)</label>
+            <input type="text" name="members" placeholder="e.g., 4 members">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Admin Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-w">⬡ REGISTER SQUAD</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2: Batch Score Update -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="p-num">2</div>
+      <div class="p-title">BATCH SCORE UPDATE</div>
+    </div>
+    <div class="panel-body">
+      <form action="/admin/update-score" method="POST">
+        <div class="fg">
+          <label>Target Squads</label>
+          <div class="cklist">
+            <div class="ck-all">
+              <input type="checkbox" id="sa" style="width:14px;height:14px;accent-color:var(--amber);cursor:pointer;">
+              <label for="sa">SELECT ALL SQUADS</label>
+            </div>
+            {% for team in teams %}
+            <div class="ck-item">
+              <input type="checkbox" name="team_ids" value="{{ team.id }}" id="t{{ team.id }}" class="tck">
+              <label for="t{{ team.id }}">
+                <span>{{ team.team_name }}</span>
+                <span class="ck-pts">{{ team.total_points }} pts</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label>Points (− = deduct)</label>
+            <input type="number" name="points" required placeholder="e.g., 50">
+          </div>
+          <div class="fg">
+            <label>Event / Game</label>
+            <input type="text" name="game_name" required placeholder="e.g., Round 1">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Note (optional)</label>
+          <input type="text" name="note" placeholder="e.g., Fastest completion bonus">
+        </div>
+        <div class="fg">
+          <label>Admin Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-w">⚡ EXECUTE BATCH OVERRIDE</button>
+      </form>
+    </div>
+  </div>
+
+</div><!-- /grid 1 -->
+
+<!-- Grid row 2 -->
+<div class="admin-grid a3">
+
+  <!-- 3: Edit Squad -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="p-num">3</div>
+      <div class="p-title">EDIT SQUAD INFO</div>
+    </div>
+    <div class="panel-body">
+      <form action="/admin/edit-team" method="POST">
+        <div class="fg">
+          <label>Select Squad</label>
+          <select name="team_id" id="editSel" onchange="fillEdit(this)">
+            <option value="">— Choose a squad —</option>
+            {% for team in teams %}
+            <option value="{{ team.id }}"
+              data-name="{{ team.team_name }}"
+              data-leader="{{ team.team_leader }}"
+              data-members="{{ team.members or '' }}">
+              {{ team.team_name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label>New Name</label>
+            <input type="text" name="team_name" id="en" placeholder="Squad name">
+          </div>
+          <div class="fg">
+            <label>New Commander</label>
+            <input type="text" name="team_leader" id="el" placeholder="Commander">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Members Info</label>
+          <input type="text" name="members" id="em" placeholder="e.g., 5 members">
+        </div>
+        <div class="fg">
+          <label>Admin Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-w">✎ SAVE CHANGES</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4: Danger Zone -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="p-num" style="background:var(--crimson-2);">4</div>
+      <div class="p-title danger">DANGER ZONE</div>
+    </div>
+    <div class="panel-body">
+
+      <div style="margin-bottom:24px;">
+        <label style="margin-bottom:10px;">ELIMINATE A SQUAD</label>
+        <form action="/admin/delete-team" method="POST"
+          onsubmit="return confirm('Permanently delete this squad and all their score history?')">
+          <div class="fr" style="margin-bottom:10px;">
+            <select name="team_id" required>
+              <option value="">— Select squad —</option>
+              {% for team in teams %}
+              <option value="{{ team.id }}">{{ team.team_name }} · {{ team.total_points }} pts</option>
+              {% endfor %}
+            </select>
+            <input type="password" name="password" required placeholder="Password">
+          </div>
+          <button type="submit" class="btn btn-danger btn-w">☠ DELETE SQUAD</button>
+        </form>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--bdr-2); margin-bottom:24px;">
+
+      <div>
+        <label style="margin-bottom:6px;">FULL SCORE RESET</label>
+        <p style="font-family:var(--mono);font-size:.65rem;color:var(--t3);margin-bottom:14px;line-height:1.6;letter-spacing:.5px;">
+          Zeros all points and clears event history. This cannot be undone.
+        </p>
+        <form action="/admin/reset-scores" method="POST"
+          onsubmit="return confirm('RESET ALL SCORES? Wipes all points and history permanently.')">
+          <div class="fg">
+            <input type="password" name="password" required placeholder="Admin password">
+          </div>
+          <button type="submit" class="btn btn-danger btn-w">⚠ FULL RESET</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /grid 2 -->
+
+<!-- Activity Log -->
+<div class="panel a3">
+  <div class="panel-head">
+    <div class="p-num">5</div>
+    <div class="p-title">RECENT ACTIVITY LOG</div>
+  </div>
+  <div class="panel-body" style="padding:0;">
+    {% if recent_events %}
+    <table class="act-table">
+      <thead>
+        <tr>
+          <th>SQUAD</th>
+          <th>EVENT</th>
+          <th>DELTA</th>
+          <th>NOTE</th>
+          <th>TIMESTAMP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in recent_events %}
+        <tr>
+          <td style="font-weight:600;color:var(--t0);">
+            {{ ev.teams.team_name if ev.teams else '—' }}
+          </td>
+          <td style="color:var(--t2);">{{ ev.game_name }}</td>
+          <td>
+            <span class="delta {% if ev.points >= 0 %}d-up{% else %}d-dn{% endif %}">
+              {% if ev.points >= 0 %}+{% endif %}{{ ev.points }}
+            </span>
+          </td>
+          <td style="font-size:.82rem;color:var(--t3);">{{ ev.note or '—' }}</td>
+          <td class="ts">{{ ev.created_at[:16].replace('T',' ') if ev.created_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO EVENTS RECORDED YET</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Select-all checkbox
+  document.getElementById('sa').addEventListener('change', function(){
+    document.querySelectorAll('.tck').forEach(c => c.checked = this.checked);
+  });
+  document.querySelectorAll('.tck').forEach(c => {
+    c.addEventListener('change', () => {
+      const all = document.querySelectorAll('.tck');
+      document.getElementById('sa').checked = [...all].every(x => x.checked);
+    });
+  });
+
+  // Auto-fill edit form
+  function fillEdit(sel){
+    const o = sel.options[sel.selectedIndex];
+    document.getElementById('en').value = o.dataset.name    || '';
+    document.getElementById('el').value = o.dataset.leader  || '';
+    document.getElementById('em').value = o.dataset.members || '';
+  }
+
+  // Auto-dismiss flash
+  const fl = document.querySelector('.flash');
+  if(fl) setTimeout(() => fl.style.opacity = '0', 4000);
+</script>
+{% endblock %}
